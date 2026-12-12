@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Discovery Survey — Interactive Form</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #eef2ff, #f8fafc); color: #1e293b;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .container {
+      background: #fff; width: 100%; max-width: 540px; padding: 2.2rem;
+      border-radius: 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .progress-bar {
+      height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 1.5rem;
+    }
+    .progress-fill { height: 100%; width: 50%; background: #4f46e5; transition: width 0.3s ease; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.4rem; }
+    .subtitle { color: #64748b; font-size: 0.92rem; margin-bottom: 1.5rem; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .field { margin-bottom: 1.1rem; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+    input, select, textarea {
+      width: 100%; padding: 0.7rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #4f46e5; }
+    .error { color: #dc2626; font-size: 0.82rem; margin-top: 0.3rem; display: none; }
+    .actions { display: flex; justify-content: space-between; gap: 0.8rem; margin-top: 1.5rem; }
+    button {
+      padding: 0.7rem 1.3rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn-primary { background: #4f46e5; color: #fff; flex: 1; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-secondary { background: #e2e8f0; color: #334155; }
+    .summary-box {
+      background: #f1f5f9; padding: 1.2rem; border-radius: 10px; font-size: 0.92rem; line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <h1>Client Website Survey</h1>
+    <p class="subtitle">Help us understand your website goals in 2 quick steps.</p>
+
+    <form id="surveyForm" novalidate>
+      <!-- Step 1 -->
+      <div class="step active" id="step1">
+        <div class="field">
+          <label for="fullName">Full Name *</label>
+          <input type="text" id="fullName" placeholder="Enter your name" />
+          <div class="error" id="errName">Please enter your name.</div>
+        </div>
+        <div class="field">
+          <label for="email">Email Address *</label>
+          <input type="email" id="email" placeholder="you@example.com" />
+          <div class="error" id="errEmail">Please enter a valid email address.</div>
+        </div>
+        <div class="field">
+          <label for="projectType">What do you need built?</label>
+          <select id="projectType">
+            <option value="Landing Page">Responsive Landing Page</option>
+            <option value="Business Website">Multi-Page Business Website</option>
+            <option value="Survey / Contact Form">Custom Interactive Form</option>
+            <option value="Bug Fix / Redesign">HTML/CSS/JS Bug Fix & Redesign</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-primary" onclick="nextStep()">Next Step &rarr;</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" id="step2">
+        <div class="field">
+          <label for="timeline">Preferred Timeline</label>
+          <select id="timeline">
+            <option value="Within 3 days">Within 3 days</option>
+            <option value="1 week">1 week</option>
+            <option value="2+ weeks">2+ weeks</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="notes">Key Features or Notes</label>
+          <textarea id="notes" rows="3" placeholder="e.g. Mobile-first layout, contact form, dark theme..."></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-secondary" onclick="prevStep()">&larr; Back</button>
+          <button type="submit" class="btn-primary">Submit Survey</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Confirmation -->
+      <div class="step" id="step3">
+        <div class="summary-box" id="summaryContent"></div>
+        <div class="actions">
+          <button type="button" class="btn-primary" onclick="location.reload()">Submit Another Response</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function nextStep() {
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      let valid = true;
+
+      document.getElementById('errName').style.display = name ? 'none' : 'block';
+      if (!name) valid = false;
+
+      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      document.getElementById('errEmail').style.display = emailValid ? 'none' : 'block';
+      if (!emailValid) valid = false;
+
+      if (!valid) return;
+
+      document.getElementById('step1').classList.remove('active');
+      document.getElementById('step2').classList.add('active');
+      document.getElementById('progressFill').style.width = '100%';
+    }
+
+    function prevStep() {
+      document.getElementById('step2').classList.remove('active');
+      document.getElementById('step1').classList.add('active');
+      document.getElementById('progressFill').style.width = '50%';
+    }
+
+    document.getElementById('surveyForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const type = document.getElementById('projectType').value;
+      const timeline = document.getElementById('timeline').value;
+      const notes = document.getElementById('notes').value.trim() || 'None specified';
+
+      document.getElementById('summaryContent').innerHTML = `
+        <strong>Response Recorded!</strong><br><br>
+        <strong>Name:</strong> ${name}<br>
+        <strong>Email:</strong> ${email}<br>
+        <strong>Project:</strong> ${type}<br>
+        <strong>Timeline:</strong> ${timeline}<br>
+        <strong>Notes:</strong> ${notes}
+      `;
+      document.getElementById('step2').classList.remove('active');
+      document.getElementById('step3').classList.add('active');
+    });
+  </script>
+</body>
+</html>
